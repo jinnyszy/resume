@@ -1,0 +1,36 @@
+.dino-game-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dino-game-panel {
+  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.dino-game-panel canvas {
+  background: #f4f4f4;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: block;
+}
+
+.dino-game-hint,
+.dino-game-score {
+  margin: 0.5rem 0;
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+}
+
+.dino-game-over {
+  color: #c33;
+  font-weight: 600;
+}

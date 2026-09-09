@@ -1,32 +1,64 @@
-# React + TypeScript + Vite
+# Resume
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A personal resume/portfolio site (React + TypeScript + Vite) with a hidden
+Chrome-dino-style runner game that appears when the browser DevTools are open.
 
-Currently, two official plugins are available:
+## Content
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Edit `src/data/resumeData.ts` — every field there is placeholder content marked
+with a `TODO` and should be replaced with your real information.
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the printed local URL, then open DevTools (F12, docked to a side or the
+bottom) to reveal the hidden game. Space/Up jumps; Space restarts after a
+game over. Detection is a best-effort heuristic (window-size delta) — it
+won't catch an undocked DevTools window, and there's nothing to detect on
+mobile since it has no DevTools at all.
+
+## Quality checks
+
+```
+npm run lint        # oxlint
+npm run typecheck    # tsc --noEmit
+npm run test:run     # vitest, single run
+npm run build        # production build to dist/
+```
+
+## Docker
+
+Requires Docker Desktop (or another Docker engine) installed and running.
+
+```
+docker compose up --build
+```
+
+Then browse `http://localhost:8080`. This builds the app in a `node:22-alpine`
+stage and serves the static output with `nginx:alpine` (config in
+`nginx/default.conf`).
+
+## Jenkins
+
+The `Jenkinsfile` defines a pipeline: checkout → install → lint → typecheck →
+test → build → docker build. A `Docker Push` stage is included but commented
+out until a container registry is chosen.
+
+To run it locally, once Docker is installed, stand up Jenkins as a container
+with access to the host's Docker socket (Docker-outside-of-Docker) so the
+pipeline can build images:
+
+```
+docker run -d --name jenkins \
+  -p 8081:8080 -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins/jenkins:lts
+```
+
+Then create a Pipeline job pointing at this repo, using the checked-in
+`Jenkinsfile`.
