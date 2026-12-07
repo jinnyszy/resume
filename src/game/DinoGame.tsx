@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from './engine/constants'
-import { createGameState, jump } from './engine/entities'
+import { createGameState, jump, resetGameState } from './engine/entities'
 import { createGameLoop } from './engine/loop'
 import { drawFrame } from './engine/render'
 import type { GameState } from './engine/types'
 import './game.css'
 
-export function DinoGame() {
+interface DinoGameProps {
+  onClose?: () => void
+}
+
+export function DinoGame({ onClose }: DinoGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stateRef = useRef<GameState>(createGameState())
   const [score, setScore] = useState(0)
   const [status, setStatus] = useState<GameState['status']>('running')
+
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -24,12 +33,18 @@ export function DinoGame() {
     })
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (event.code === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current?.()
+        return
+      }
+
       if (event.code !== 'Space' && event.code !== 'ArrowUp') return
       event.preventDefault()
 
       const state = stateRef.current
       if (state.status === 'gameover') {
-        stateRef.current = createGameState()
+        resetGameState(state)
       } else {
         jump(state.player)
       }
@@ -45,12 +60,18 @@ export function DinoGame() {
   return (
     <div className="dino-game-overlay" role="dialog" aria-label="Hidden game">
       <div className="dino-game-panel">
-        <p className="dino-game-hint">You found it. Space to jump.</p>
+        <button
+          type="button"
+          className="dino-game-close"
+          onClick={() => onCloseRef.current?.()}
+          aria-label="Close game"
+        >
+          &times;
+        </button>
+        <p className="dino-game-hint">You found it. Space to jump, Esc to close.</p>
         <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} />
         <p className="dino-game-score">Score: {score}</p>
-        {status === 'gameover' && (
-          <p className="dino-game-over">Game over — press Space to restart</p>
-        )}
+        {status === 'gameover' && <p className="dino-game-over">Game over — press Space to restart</p>}
       </div>
     </div>
   )

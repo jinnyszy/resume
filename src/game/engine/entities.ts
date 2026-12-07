@@ -39,6 +39,10 @@ export function createGameState(): GameState {
   }
 }
 
+export function resetGameState(state: GameState): void {
+  Object.assign(state, createGameState())
+}
+
 export function randomSpawnDelay(): number {
   return SPAWN_MIN_MS + Math.random() * (SPAWN_MAX_MS - SPAWN_MIN_MS)
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Footer } from './components/layout/Footer'
 import { Header } from './components/layout/Header'
 import { About } from './components/sections/About'
@@ -10,6 +11,13 @@ import { useDevToolsStatus } from './hooks/useDevToolsStatus'
 
 function App() {
   const isDevToolsOpen = useDevToolsStatus()
+  const [gameDismissed, setGameDismissed] = useState(false)
+  const [wasDevToolsOpen, setWasDevToolsOpen] = useState(isDevToolsOpen)
+
+  if (wasDevToolsOpen !== isDevToolsOpen) {
+    setWasDevToolsOpen(isDevToolsOpen)
+    if (!isDevToolsOpen) setGameDismissed(false)
+  }
 
   return (
     <>
@@ -22,7 +30,7 @@ function App() {
         <Contact />
       </main>
       <Footer />
-      {isDevToolsOpen && <DinoGame />}
+      {isDevToolsOpen && !gameDismissed && <DinoGame onClose={() => setGameDismissed(true)} />}
     </>
   )
 }

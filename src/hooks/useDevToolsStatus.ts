@@ -10,10 +10,19 @@ export function useDevToolsStatus(): boolean {
   useEffect(() => {
     let consecutiveHits = 0
 
+    let baselineWidth = Number.POSITIVE_INFINITY
+    let baselineHeight = Number.POSITIVE_INFINITY
+
     function check() {
       const widthDelta = window.outerWidth - window.innerWidth
       const heightDelta = window.outerHeight - window.innerHeight
-      const likelyOpen = widthDelta > SIZE_THRESHOLD_PX || heightDelta > SIZE_THRESHOLD_PX
+
+      baselineWidth = Math.min(baselineWidth, widthDelta)
+      baselineHeight = Math.min(baselineHeight, heightDelta)
+
+      const likelyOpen =
+        widthDelta - baselineWidth > SIZE_THRESHOLD_PX ||
+        heightDelta - baselineHeight > SIZE_THRESHOLD_PX
 
       consecutiveHits = likelyOpen ? consecutiveHits + 1 : 0
       setIsOpen(consecutiveHits >= CONSECUTIVE_CHECKS_REQUIRED)
@@ -29,5 +38,5 @@ export function useDevToolsStatus(): boolean {
     }
   }, [])
 
-  return false
+  return isOpen
 }

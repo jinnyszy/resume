@@ -9,11 +9,35 @@
 }
 
 .dino-game-panel {
+  position: relative;
   background: var(--bg-elevated);
   border-radius: var(--radius);
   padding: 1.25rem;
   text-align: center;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.dino-game-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--fg-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dino-game-close:hover {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .dino-game-panel canvas {
